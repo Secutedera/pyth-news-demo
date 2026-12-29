@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f4ef">
+  <meta name="description" content="A public PYTH News demo with illustrative sample stories. No live market data is used.">
+  <title>PYTH News — Public Demo</title>
+  <style>
+    :root { color-scheme: light; --ink:#292431; --muted:#77717b; --paper:#f7f4ef; --white:#fffefa; --purple:#51405f; --lavender:#eae3ef; --copper:#ad5944; --line:#e5ded6; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--paper); color:var(--ink); font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+    .page { width:min(1120px,calc(100% - 36px)); margin:0 auto; padding:27px 0 40px; }
+    .masthead { display:flex; align-items:center; justify-content:space-between; gap:20px; padding-bottom:20px; border-bottom:1px solid var(--line); }
+    .brand { display:block; width:188px; max-width:48vw; }
+    .mast-label,.eyebrow { color:#827b84; font-size:10px; font-weight:800; letter-spacing:.15em; text-transform:uppercase; }
+    .mast-label { text-align:right; }
+    .demo-banner { display:flex; align-items:center; gap:10px; margin:22px 0 26px; padding:11px 14px; border:1px solid #d4c8dd; border-radius:7px; background:#f1ecf4; color:#463653; font-size:12px; font-weight:800; letter-spacing:.055em; }
+    .demo-dot { width:9px; height:9px; flex:0 0 9px; border-radius:50%; background:var(--copper); }
+    .hero { display:grid; grid-template-columns:1fr minmax(220px,330px); gap:28px; align-items:end; margin-bottom:26px; }
+    h1,h2,h3,p { margin-top:0; }
+    h1 { max-width:690px; margin-bottom:12px; font:500 clamp(35px,5.5vw,58px)/1.03 Georgia,"Times New Roman",serif; letter-spacing:-.035em; }
+    h1 em { color:var(--purple); font-style:italic; }
+    .hero-copy { max-width:650px; margin-bottom:0; color:#625c65; font-size:15px; }
+    .desk-note { padding:15px 17px; border-left:3px solid var(--copper); background:rgba(255,254,250,.72); color:#625c65; font-size:12px; }
+    .desk-note strong { display:block; margin-bottom:4px; color:var(--ink); font-size:10px; letter-spacing:.12em; text-transform:uppercase; }
+    .workspace { display:grid; grid-template-columns:minmax(250px,.82fr) minmax(0,1.18fr); gap:18px; align-items:start; }
+    .panel { border:1px solid var(--line); border-radius:8px; background:var(--white); box-shadow:0 8px 24px rgba(45,35,52,.045); }
+    .panel-head { padding:20px 21px 14px; border-bottom:1px solid #eee9e2; }
+    .panel-head .eyebrow { margin-bottom:8px; color:var(--copper); }
+    h2 { margin-bottom:5px; font:500 25px/1.15 Georgia,"Times New Roman",serif; }
+    .panel-head p:last-child { margin-bottom:0; color:var(--muted); font-size:12px; }
+    .stories { display:grid; gap:9px; padding:13px; }
+    .story { width:100%; padding:13px 14px; border:1px solid var(--line); border-left:3px solid #c9c0c8; border-radius:6px; background:#fbf9f5; color:var(--ink); text-align:left; cursor:pointer; transition:background .15s,border-color .15s,transform .15s; }
+    .story:hover { transform:translateY(-1px); border-color:#c7b6ab; }
+    .story[aria-pressed="true"] { border-color:#baa89d; border-left-color:var(--copper); background:#f4eee8; }
+    .story-type { display:block; color:#8a604c; font-size:9px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
+    .story-title { display:block; margin:5px 0; font:500 17px/1.25 Georgia,"Times New Roman",serif; }
+    .story-evidence { display:block; color:var(--muted); font-size:11px; }
+    .output-body { padding:21px; }
+    .sample-tag { display:inline-block; margin-bottom:13px; padding:4px 8px; border-radius:3px; background:#eee8f2; color:#594767; font-size:9px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; }
+    .note { min-height:92px; margin:0; padding:0; color:#28232e; font:500 clamp(20px,3vw,27px)/1.38 Georgia,"Times New Roman",serif; white-space:pre-wrap; }
+    .credit { margin:13px 0 17px; color:#6e6572; font-size:12px; }
+    .actions { display:flex; flex-wrap:wrap; gap:9px; margin-bottom:22px; }
+    button { min-height:42px; padding:10px 15px; border:1px solid var(--purple); border-radius:5px; background:var(--purple); color:white; font:700 12px/1.2 Inter,ui-sans-serif,system-ui,sans-serif; cursor:pointer; }
+    button.secondary { background:transparent; color:var(--purple); }
+    button:hover { filter:brightness(1.08); }
+    .graphic-head { display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin:0 0 8px; }
+    .graphic-head h3 { margin:0; font-size:11px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; }
+    .graphic-head span { color:var(--muted); font-size:10px; }
+    .canvas-wrap { overflow:hidden; border:1px solid var(--line); border-radius:5px; background:#f8f5ef; }
+    canvas { display:block; width:100%; height:auto; }
+    .footnote { display:grid; grid-template-columns:1fr auto; gap:16px; margin-top:18px; padding-top:14px; border-top:1px solid var(--line); color:#766f79; font-size:10px; }
+    .footnote strong { color:#51405f; }
+    .footnote span:last-child { text-align:right; }
+    @media (max-width:760px) { .hero,.workspace { grid-template-columns:1fr; } .hero { gap:17px; } .desk-note { max-width:none; } .footnote { grid-template-columns:1fr; } .footnote span:last-child { text-align:left; } }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="masthead">
+      <img class="brand" src="pyth-news-logo.svg" alt="PYTH News">
+      <div class="mast-label">Independent market desk<br>Public preview</div>
+    </header>
+
+    <div class="demo-banner"><span class="demo-dot" aria-hidden="true"></span>PUBLIC DEMO · SAMPLE DATA ONLY · NO LIVE MARKET FEEDS</div>
+
+    <section class="hero" aria-labelledby="title">
+      <div>
+        <p class="eyebrow">A data-led newsroom preview</p>
+        <h1 id="title">Market signals,<br><em>made readable.</em></h1>
+        <p class="hero-copy">Choose a sample signal to see how PYTH News turns a comparison into a short market note and a share graphic. The figures below are illustrative examples, not current prices or Pyth data.</p>
+      </div>
+      <aside class="desk-note"><strong>What this demo does</strong>Shows the story selection, plain-language note, locked account credit, and evidence graphic. It makes no external requests and uses no private API keys.</aside>
+    </section>
+
+    <section class="workspace" aria-label="Sample newsroom">
+      <div class="panel">
+        <div class="panel-head">
+          <p class="eyebrow">01 / Choose a sample</p>
+          <h2>Sample signals</h2>
+          <p>Each example uses fictional, prewritten numbers.</p>
+        </div>
+        <div class="stories" id="stories" aria-label="Sample story options"></div>
+      </div>
+
+      <div class="panel" aria-live="polite">
+        <div class="panel-head">
+          <p class="eyebrow">02 / Review the note</p>
+          <h2 id="output-title">Sample market note</h2>
+          <p id="output-evidence">Illustrative values only · not current market data</p>
+        </div>
+        <div class="output-body">
+          <span class="sample-tag">Demo output · do not post as live news</span>
+          <p class="note" id="note"></p>
+          <p class="credit" id="credit"></p>
+          <div class="actions">
+            <button id="copy-note" type="button">Copy sample note</button>
+            <button class="secondary" id="download-card" type="button">Download sample image</button>
+          </div>
+          <div class="graphic-head"><h3>Evidence graphic</h3><span>Same sample figures as the note</span></div>
+          <div class="canvas-wrap"><canvas id="card" width="1200" height="675" aria-label="Sample PYTH News share image"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footnote">
+      <span><strong>PYTH NEWS · INDEPENDENT PROJECT</strong><br>Not affiliated with or endorsed by Pyth Network or Douro Labs.</span>
+      <span>All values are fictional samples.<br>This demo does not connect to Pyth, Refraction, or an AI service.</span>
+    </footer>
+  </main>
+
+  <script>
+    const samples = [
+      {
+        id: "relative",
+        type: "Relative move",
+        headline: "ETH went up more than BTC in the sample",
+        evidence: "ETH +1.80% · BTC +0.40% · sample 24h window",
+        body: "ETH went up by 1.80% over 24 hours, while BTC went up by 0.40%.",
+        rows: [{label:"ETH", value:1.8}, {label:"BTC", value:0.4}],
+        signed:true,
+        chartTitle:"Relative market move",
+        chartNote:"Illustrative 24-hour changes"
+      },
+      {
+        id: "confidence",
+        type: "Estimate range",
+        headline: "BTC's sample estimate margin was wider",
+        evidence: "BTC 0.05% of price · sample midpoint 0.02%",
+        body: "BTC's sample price estimate has a margin of about 0.05% either way, compared with 0.02% for the sample group.",
+        rows: [{label:"BTC sample", value:0.05}, {label:"Sample midpoint", value:0.02}],
+        signed:false,
+        chartTitle:"Estimate range",
+        chartNote:"Illustrative share of price"
+      },
+      {
+        id: "rarity",
+        type: "Historical context",
+        headline: "SOL barely moved compared with its sample history",
+        evidence: "0.17% move · smaller than 78% of 30 sample days",
+        body: "SOL went up by 0.17% over 24 hours. It moved more than that on 78% of the past 30 days.",
+        rows: [{label:"Smaller sample moves", value:78}, {label:"Larger sample moves", value:22}],
+        signed:false,
+        chartTitle:"Move in recent context",
+        chartNote:"30 fictional daily moves"
+      }
+    ];
+    const attribution = "via @pythnews · Demo data";
+    const list = document.querySelector("#stories");
+    const note = document.querySelector("#note");
+    const credit = document.querySelector("#credit");
+    const title = document.querySelector("#output-title");
+    const evidence = document.querySelector("#output-evidence");
+    const canvas = document.querySelector("#card");
+    const context = canvas.getContext("2d");
+    const logo = new Image();
+    logo.src = "pyth-news-logo.svg";
+    let selected = samples[0];
+
+    function roundRect(ctx, x, y, width, height, radius, fill, stroke) {
+      ctx.beginPath();
+      ctx.roundRect(x, y, width, height, radius);
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.stroke(); }
+    }
+    function wrapText(ctx, text, maxWidth) {
+      const words = String(text).split(/\s+/);
+      const lines = [];
+      let line = "";
+      for (const word of words) {
+        const next = line ? `${line} ${word}` : word;
+        if (line && ctx.measureText(next).width > maxWidth) { lines.push(line); line = word; }
+        else line = next;
+      }
+      if (line) lines.push(line);
+      return lines;
+    }
+    function drawCard(story) {
+      const ctx = context;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const bg = ctx.createLinearGradient(0, 0, 1200, 675);
+      bg.addColorStop(0, "#fffefa"); bg.addColorStop(.72, "#f8f5ef"); bg.addColorStop(1, "#f2edf7");
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, 1200, 675);
+      ctx.fillStyle = "#51405f"; ctx.fillRect(0, 0, 1200, 9);
+      if (logo.complete && logo.naturalWidth) ctx.drawImage(logo, 65, 34, 240, 57);
+      ctx.textAlign = "right"; ctx.fillStyle = "#716a72"; ctx.font = "800 15px Arial, sans-serif"; ctx.letterSpacing = "2px";
+      ctx.fillText("SAMPLE DATA ONLY", 1132, 68); ctx.letterSpacing = "0px";
+      ctx.strokeStyle = "#e4ded6"; ctx.beginPath(); ctx.moveTo(68, 119); ctx.lineTo(1132, 119); ctx.stroke();
+      ctx.textAlign = "left"; ctx.fillStyle = "#ad5944"; ctx.font = "800 13px Arial, sans-serif"; ctx.letterSpacing = "2px";
+      ctx.fillText(story.type.toUpperCase(), 72, 164); ctx.letterSpacing = "0px";
+
+      roundRect(ctx, 72, 188, 628, 321, 4, "rgba(255,255,255,.36)", "#ece6de");
+      ctx.fillStyle = "#211d28"; ctx.font = "500 38px Georgia, 'Times New Roman', serif";
+      const lines = wrapText(ctx, story.body, 568);
+      let y = 248;
+      for (const line of lines.slice(0, 4)) { ctx.fillText(line, 100, y); y += 49; }
+      ctx.fillStyle = "#6e6572"; ctx.font = "600 17px Arial, sans-serif"; ctx.fillText(attribution, 100, 474);
+
+      roundRect(ctx, 754, 188, 378, 321, 4, "rgba(255,255,255,.83)", "#e4ded6");
+      ctx.fillStyle = "#ad5944"; ctx.font = "800 13px Arial, sans-serif"; ctx.letterSpacing = "1.7px";
+      ctx.fillText(story.chartTitle.toUpperCase(), 780, 222); ctx.letterSpacing = "0px";
+      ctx.fillStyle = "#716a72"; ctx.font = "500 14px Arial, sans-serif"; ctx.fillText(story.chartNote, 780, 247);
+      const max = Math.max(...story.rows.map(row => Math.abs(row.value)), story.signed ? 5 : .0001);
+      const trackX = story.signed ? 945 : 780;
+      const trackWidth = story.signed ? 157 : 322;
+      const zero = story.signed ? trackX + trackWidth / 2 : trackX;
+      story.rows.forEach((row, index) => {
+        const labelY = 293 + index * 100;
+        const barY = labelY + 19;
+        ctx.textAlign = "left"; ctx.fillStyle = "#423a43"; ctx.font = "700 16px Arial, sans-serif";
+        ctx.fillText(row.label, 780, labelY);
+        ctx.textAlign = "right"; ctx.fillStyle = "#302a33"; ctx.fillText(`${row.value >= 0 && story.signed ? "+" : ""}${row.value.toFixed(2)}%`, 1105, labelY);
+        ctx.fillStyle = "#eee9f1"; ctx.fillRect(trackX, barY, trackWidth, 13);
+        ctx.fillStyle = index === 0 ? "#ad5944" : "#78648b";
+        const amount = Math.max(3, Math.abs(row.value) / max * (story.signed ? trackWidth / 2 - 4 : trackWidth - 4));
+        ctx.fillRect(story.signed && row.value < 0 ? zero - amount : zero, barY, amount, 13);
+        if (story.signed) { ctx.fillStyle = "#c7bdca"; ctx.fillRect(zero - 1, barY - 4, 2, 21); }
+      });
+      ctx.textAlign = "left"; ctx.fillStyle = "#817887"; ctx.font = "500 12px Arial, sans-serif";
+      ctx.fillText(story.signed ? "Center line is zero · illustrative values" : "Both bars use the same scale · sample values", 780, 478);
+      ctx.strokeStyle = "#ded7e4"; ctx.beginPath(); ctx.moveTo(68, 548); ctx.lineTo(1132, 548); ctx.stroke();
+      ctx.fillStyle = "#625b65"; ctx.font = "600 16px Arial, sans-serif"; ctx.textAlign = "left"; ctx.fillText(attribution, 72, 585);
+      ctx.fillStyle = "#ad5944"; ctx.fillRect(72, 621, 42, 3); ctx.textAlign = "right"; ctx.fillStyle = "#817887";
+      ctx.font = "700 11px Arial, sans-serif"; ctx.letterSpacing = "1.3px"; ctx.fillText("INDEPENDENT MARKET DESK", 1128, 628); ctx.letterSpacing = "0px";
+    }
+    function selectStory(story) {
+      selected = story;
+      for (const button of list.querySelectorAll(".story")) button.setAttribute("aria-pressed", String(button.dataset.id === story.id));
+      title.textContent = story.headline;
+      evidence.textContent = story.evidence + " · illustrative only";
+      note.textContent = story.body;
+      credit.textContent = attribution;
+      drawCard(story);
+    }
+    for (const story of samples) {
+      const button = document.createElement("button");
+      button.type = "button"; button.className = "story"; button.dataset.id = story.id; button.setAttribute("aria-pressed", "false");
+      const type = document.createElement("span"); type.className = "story-type"; type.textContent = story.type;
+      const heading = document.createElement("span"); heading.className = "story-title"; heading.textContent = story.headline;
+      const detail = document.createElement("span"); detail.className = "story-evidence"; detail.textContent = story.evidence;
+      button.append(type, heading, detail); button.addEventListener("click", () => selectStory(story)); list.append(button);
+    }
+    document.querySelector("#copy-note").addEventListener("click", async event => {
+      try { await navigator.clipboard.writeText(`${selected.body}\n${attribution}`); event.currentTarget.textContent = "Copied"; }
+      catch { event.currentTarget.textContent = "Select the note to copy"; }
+    });
+    document.querySelector("#download-card").addEventListener("click", () => {
+      canvas.toBlob(blob => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob); const link = document.createElement("a");
+        link.href = url; link.download = `pyth-news-demo-${selected.id}.png`; link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }, "image/png");
+    });
+    logo.onload = () => drawCard(selected);
+    selectStory(selected);
+  </script>
+</body>
+</html>
+
